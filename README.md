@@ -62,6 +62,34 @@ python3 dashboard.py
 
 Run the unit tests with `python3 -m unittest`.
 
+### Running with Docker
+
+The monitor can also run in a container, so it works the same on any machine with Docker installed.
+
+```bash
+# Build the image
+docker build -t network-monitor .
+
+# Run it, keeping your config, database and logs on the host
+docker run -d --name network-monitor \
+  -v "$(pwd)/config.json:/app/config.json:ro" \
+  -v "$(pwd)/data:/app/data" \
+  -v "$(pwd)/logs:/app/logs" \
+  network-monitor
+
+docker logs -f network-monitor     # watch each check cycle
+docker stop network-monitor        # stop (data stays in ./data)
+```
+
+Notes:
+
+- `config.json` is excluded from the image by `.dockerignore`, so mount it as shown. Without it the
+  container falls back to `config.example.json`.
+- Desktop notifications don't work inside a container; set `"notifications": false` in `config.json`.
+- Run the dashboard on the host (`python3 dashboard.py`) against the same `data/` folder.
+- Pings travel through Docker's network layer, so latency to the router can read slightly higher
+  than when the monitor runs directly on the host.
+
 ### Configuration
 
 All settings live in `config.json` (falls back to `config.example.json`):
